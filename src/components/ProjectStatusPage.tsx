@@ -1,6 +1,7 @@
 import type { ScheduleItem } from "../types";
 import type { HolidaySet } from "../lib/dates";
 import { buildProjectStatus, type StatusSummary } from "../lib/project-status";
+import { COMPANY_NAME, OBJECT_NAME } from "../lib/siteConfig";
 
 const percentFormatter = new Intl.NumberFormat("uk-UA", {
   minimumFractionDigits: 1,
@@ -57,9 +58,9 @@ export function ProjectStatusPage({
     <main className="project-status-page">
       <div className="status-sheet">
         <header className="status-header">
-          <div className="status-brand" aria-label="LogiStruct">L</div>
+          {COMPANY_NAME ? <div className="status-brand" aria-label={COMPANY_NAME}>{COMPANY_NAME.charAt(0)}</div> : null}
           <div>
-            <span className="status-company">LogiStruct · Аквапарк «Став»</span>
+            <span className="status-company">{COMPANY_NAME ? `${COMPANY_NAME} · ${OBJECT_NAME}` : OBJECT_NAME}</span>
             <h1>Стан виконання проєкту</h1>
             <p className="status-date">{statusDateText(today)}</p>
           </div>

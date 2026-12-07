@@ -1,5 +1,6 @@
 export type ScheduleStatus = "planned" | "in_progress" | "completed";
 export type ScheduleStartMode = "manual" | "dependencies";
+export type InputDataStatus = "awaiting" | "received";
 
 export interface ScheduleItem {
   id: string;
@@ -13,6 +14,10 @@ export interface ScheduleItem {
   predecessorIds: string[];
   assignee: string | null;
   status: ScheduleStatus;
+  /** Вихідні дані, потрібні для початку роботи (коментар). */
+  inputData?: string | null;
+  /** Чи вихідні дані вже отримано. */
+  inputDataStatus?: InputDataStatus | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -57,7 +62,9 @@ export type ComparableItemField =
   | "durationDays"
   | "predecessorIds"
   | "assignee"
-  | "status";
+  | "status"
+  | "inputData"
+  | "inputDataStatus";
 
 export interface ItemComparison {
   id: string;

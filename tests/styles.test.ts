@@ -32,10 +32,39 @@ describe("schedule row styles", () => {
     const css = readFileSync("src/styles.css", "utf8");
 
     expect(css).toMatch(/\.schedule-table \.sticky-col\.col-progress \{ box-shadow: 5px 0 8px -8px rgba\(22,48,86,\.65\); \}/);
-    expect(css).toMatch(/\.pinnable-header \{[^}]*grid-template-columns: minmax\(0, 1fr\) auto;/s);
+    expect(css).toMatch(/\.pinnable-header \{[^}]*flex-wrap: wrap;/s);
     expect(css).toMatch(/\.pinnable-header input \{[^}]*accent-color: var\(--blue\);/s);
     expect(css).not.toMatch(/\.schedule-table \.col-start-date \{ left:/);
     expect(css).not.toMatch(/\.schedule-table \.col-progress \{ left:/);
+  });
+
+  it("shows whole column titles instead of cutting them with an ellipsis", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+
+    expect(css).toMatch(/\.sortable-header > span \{[^}]*flex: 1 0 100%;[^}]*white-space: normal;/s);
+    expect(css).not.toMatch(/\.sortable-header > span \{[^}]*text-overflow: ellipsis/s);
+    expect(css).not.toMatch(/\.pinnable-header span \{[^}]*text-overflow: ellipsis/s);
+  });
+
+  it("widens the date, start and status columns while editing", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+
+    expect(css).toMatch(/\.schedule-scroller\.is-editing \{ --c5: 126px; --c6: 132px; --c10: 150px; \}/);
+  });
+
+  it("keeps today's day header sticky and the assignee label on top of its bar", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+
+    expect(css).not.toMatch(/\.day-header\.today[^{]*\{ position: relative; \}/);
+    expect(css).toMatch(/\.gantt-bar\.first \{ z-index: 2; \}/);
+  });
+
+  it("wraps toolbar and edit actions instead of pushing buttons off screen", () => {
+    const css = readFileSync("src/styles.css", "utf8");
+
+    expect(css).toMatch(/\.workspace-toolbar \{[^}]*flex-wrap: wrap;/s);
+    expect(css).toMatch(/\.workspace-actions \{[^}]*flex-wrap: wrap;/s);
+    expect(css).toMatch(/\.edit-actions \{[^}]*flex-wrap: wrap;/s);
   });
 
   it("mutes incomplete rows with a stronger treatment for empty rows", () => {

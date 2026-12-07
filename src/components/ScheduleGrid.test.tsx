@@ -24,6 +24,62 @@ const item: ScheduleItem = {
 afterEach(() => vi.restoreAllMocks());
 
 describe("ScheduleGrid calendar columns", () => {
+  it("shows input data under the drawing title and edits it in edit mode", async () => {
+    const user = userEvent.setup();
+    const onUpdate = vi.fn();
+    const withInput = { ...item, inputData: "Завдання від АР, геологія", inputDataStatus: "received" as const };
+    const { rerender } = render(
+      <ScheduleGrid
+        items={[withInput]}
+        timelineDays={["2026-07-03"]}
+        today="2026-07-03"
+        editing={false}
+        assignees={[]}
+        onUpdate={onUpdate}
+        onDelete={vi.fn()}
+        onReorder={vi.fn()}
+        onMoveBy={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId("input-data-drawing-001")).toHaveTextContent(
+      "ОтриманоВихідні дані: Завдання від АР, геологія",
+    );
+    expect(screen.getByTestId("input-data-drawing-001")).toHaveClass("received");
+
+    rerender(
+      <ScheduleGrid
+        items={[item]}
+        timelineDays={["2026-07-03"]}
+        today="2026-07-03"
+        editing
+        assignees={[]}
+        onUpdate={onUpdate}
+        onDelete={vi.fn()}
+        onReorder={vi.fn()}
+        onMoveBy={vi.fn()}
+      />,
+    );
+    await user.type(screen.getByRole("textbox", { name: "Вихідні дані рядка 1" }), "Г");
+    expect(onUpdate).toHaveBeenLastCalledWith("drawing-001", { inputData: "Г", inputDataStatus: "awaiting" });
+
+    rerender(
+      <ScheduleGrid
+        items={[withInput]}
+        timelineDays={["2026-07-03"]}
+        today="2026-07-03"
+        editing
+        assignees={[]}
+        onUpdate={onUpdate}
+        onDelete={vi.fn()}
+        onReorder={vi.fn()}
+        onMoveBy={vi.fn()}
+      />,
+    );
+    await user.selectOptions(screen.getByRole("combobox", { name: "Стан вихідних даних рядка 1" }), "awaiting");
+    expect(onUpdate).toHaveBeenLastCalledWith("drawing-001", { inputDataStatus: "awaiting" });
+  });
+
   it("defines one fixed-width column for every timeline day", () => {
     const { container } = render(
       <ScheduleGrid

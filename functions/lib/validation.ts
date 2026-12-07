@@ -1,5 +1,6 @@
 import type {
   Assignee,
+  InputDataStatus,
   ScheduleDraft,
   ScheduleItem,
   ScheduleStartMode,
@@ -83,6 +84,27 @@ function optionalText(value: unknown, row: number): string | null {
   return value.trim() || null;
 }
 
+function optionalNote(value: unknown, row: number): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || value.trim().length > 1_000) {
+    throw new ValidationError("Вихідні дані мають містити до 1000 символів", row, "inputData");
+  }
+  return value.trim() || null;
+}
+
+const INPUT_DATA_STATUSES = new Set<InputDataStatus>(["awaiting", "received"]);
+
+// The status belongs to the input data: without input data there is none, and
+// input data without a status is still awaited.
+function inputDataStatus(value: unknown, inputData: string | null, row: number): InputDataStatus | null {
+  if (inputData === null) return null;
+  if (value === undefined || value === null || value === "") return "awaiting";
+  if (typeof value !== "string" || !INPUT_DATA_STATUSES.has(value as InputDataStatus)) {
+    throw new ValidationError("Некоректний стан вихідних даних", row, "inputDataStatus");
+  }
+  return value as InputDataStatus;
+}
+
 function timestamp(value: unknown, row: number, field: string): string {
   if (typeof value !== "string" || Number.isNaN(Date.parse(value))) {
     throw new ValidationError("Некоректна службова дата", row, field);
@@ -128,6 +150,8 @@ function validateItem(value: unknown, index: number): ScheduleItem {
     throw new ValidationError("Некоректний статус", row, "status");
   }
 
+  const inputData = optionalNote(value.inputData, row);
+
   return {
     id,
     position: row,
@@ -140,6 +164,8 @@ function validateItem(value: unknown, index: number): ScheduleItem {
     predecessorIds: predecessorIds(value.predecessorIds, row),
     assignee: optionalText(value.assignee, row),
     status: value.status as ScheduleStatus,
+    inputData,
+    inputDataStatus: inputDataStatus(value.inputDataStatus, inputData, row),
     createdAt: timestamp(value.createdAt, row, "createdAt"),
     updatedAt: timestamp(value.updatedAt, row, "updatedAt"),
   };

@@ -15,6 +15,8 @@ const COMPARABLE_FIELDS: ComparableItemField[] = [
   "predecessorIds",
   "assignee",
   "status",
+  "inputData",
+  "inputDataStatus",
 ];
 
 const SCHEDULE_FIELDS = new Set<ComparableItemField>([
@@ -33,6 +35,9 @@ function fieldIsEqual(
   if (field === "predecessorIds") {
     return [...current.predecessorIds].sort().join("\0")
       === [...previous.predecessorIds].sort().join("\0");
+  }
+  if (field === "inputData" || field === "inputDataStatus") {
+    return (current[field] ?? null) === (previous[field] ?? null);
   }
   return current[field] === previous[field];
 }

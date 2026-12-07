@@ -1,4 +1,4 @@
-import type { ScheduleItem, ScheduleStatus } from "../types";
+import type { InputDataStatus, ScheduleItem, ScheduleStatus } from "../types";
 import { addWorkingDays, effectiveStartDate, todayIso, type HolidaySet } from "./dates";
 import { calculateItemProgress } from "./progress";
 
@@ -18,6 +18,11 @@ export const STATUS_LABELS: Readonly<Record<ScheduleStatus, string>> = {
   planned: "Заплановано",
   in_progress: "У роботі",
   completed: "Завершено",
+};
+
+export const INPUT_DATA_STATUS_LABELS: Readonly<Record<InputDataStatus, string>> = {
+  awaiting: "Очікуємо",
+  received: "Отримано",
 };
 
 const START_MODE_LABELS = {
@@ -83,6 +88,8 @@ function searchableTextForItem(
     endDate ?? "",
     formatDateForSearch(endDate),
     item.assignee ?? "",
+    item.inputData ?? "",
+    item.inputData ? INPUT_DATA_STATUS_LABELS[item.inputDataStatus ?? "awaiting"] : "",
     item.status,
     STATUS_LABELS[item.status],
     progress === null ? "" : formatProgress(progress),

@@ -1,3 +1,4 @@
+import { COMPANY_NAME, OBJECT_NAME } from "../lib/siteConfig";
 import { EditIcon, LogoutIcon, RefreshIcon } from "./Icons";
 
 interface AppHeaderProps {
@@ -30,11 +31,11 @@ export function AppHeader({
   return (
     <header className="app-header">
       <div className="brand-block">
-        <div className="brand-mark" aria-hidden="true">L</div>
+        {COMPANY_NAME ? <div className="brand-mark" aria-hidden="true">{COMPANY_NAME.charAt(0)}</div> : null}
         <div className="brand-copy">
-          <span className="company-name">LogiStruct</span>
+          {COMPANY_NAME ? <span className="company-name">{COMPANY_NAME}</span> : null}
           <h1>Графік виконання креслень</h1>
-          <p className="object-name">Об’єкт: Аквапарк «Став»</p>
+          <p className="object-name">Об’єкт: {OBJECT_NAME}</p>
         </div>
       </div>
       <div className="header-actions">

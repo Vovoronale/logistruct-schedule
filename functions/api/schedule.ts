@@ -64,8 +64,8 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
     const insertItem = env.DB.prepare(
       `INSERT INTO schedule_items
        (id, position, section, sheet_number, title, start_mode, start_date,
-        duration_days, assignee, status, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        duration_days, assignee, status, input_data, input_data_status, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     );
     const itemInserts = draft.items.map((item) =>
       insertItem.bind(
@@ -79,6 +79,8 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
         item.durationDays,
         item.assignee,
         item.status,
+        item.inputData ?? null,
+        item.inputDataStatus ?? null,
         item.createdAt,
         now,
       ),

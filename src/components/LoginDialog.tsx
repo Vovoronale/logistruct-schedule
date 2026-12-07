@@ -4,11 +4,12 @@ import { LockIcon, XIcon } from "./Icons";
 interface LoginDialogProps {
   open: boolean;
   onClose: () => void;
-  onLogin: (password: string) => Promise<void>;
+  onLogin: (password: string, login?: string) => Promise<void>;
 }
 
 export function LoginDialog({ open, onClose, onLogin }: LoginDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -25,7 +26,7 @@ export function LoginDialog({ open, onClose, onLogin }: LoginDialogProps) {
     setBusy(true);
     setError(null);
     try {
-      await onLogin(password);
+      await onLogin(password, login.trim());
       setPassword("");
       onClose();
     } catch (loginError) {
@@ -41,23 +42,26 @@ export function LoginDialog({ open, onClose, onLogin }: LoginDialogProps) {
         <XIcon />
       </button>
       <div className="dialog-icon"><LockIcon /></div>
-      <h2>Вхід адміністратора</h2>
-      <p>Введіть пароль, щоб змінювати графік.</p>
+      <h2>Вхід для редагування</h2>
+      <p>Введіть логін і пароль, щоб змінювати графік. Адміністратор може залишити логін порожнім.</p>
       <form onSubmit={(event) => void submit(event)}>
-        <input
-          hidden
-          type="text"
-          name="username"
-          autoComplete="username"
-          value="admin"
-          readOnly
-          tabIndex={-1}
-          aria-hidden="true"
-        />
+        <label>
+          <span>Логін</span>
+          <input
+            autoFocus
+            type="text"
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="admin"
+            value={login}
+            onChange={(event) => setLogin(event.target.value)}
+          />
+        </label>
         <label>
           <span>Пароль</span>
           <input
-            autoFocus
             type="password"
             autoComplete="current-password"
             value={password}

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type {
   Assignee,
   ComparableItemField,
+  InputDataStatus,
   ItemComparison,
   ScheduleComparison,
   ScheduleItem,
@@ -12,7 +13,7 @@ import type {
 } from "../types";
 import { addWorkingDays, effectiveStartDate, formatDate, type HolidaySet } from "../lib/dates";
 import { calculateItemProgress } from "../lib/progress";
-import { getScheduleRowCompleteness, isOverdue, STATUS_LABELS } from "../lib/schedule";
+import { getScheduleRowCompleteness, INPUT_DATA_STATUS_LABELS, isOverdue, STATUS_LABELS } from "../lib/schedule";
 import { ChevronDownIcon, ChevronUpIcon, GripIcon, TrashIcon } from "./Icons";
 import { DependencyEditor } from "./DependencyEditor";
 import { DependencyArrows } from "./DependencyArrows";
@@ -220,9 +221,33 @@ function SortableScheduleRow({ item, previousItem, comparisonEntry, isAdded, row
       <td className={`sticky-col col-sheet ${changedFields.has("sheetNumber") ? "changed-cell" : ""}`} title={changedFields.has("sheetNumber") ? `Було: ${previousItem?.sheetNumber ?? "—"}` : undefined}>
         {editing ? <input className="cell-input numeric" type="number" min="1" value={item.sheetNumber} onChange={(e) => onUpdate(item.id, { sheetNumber: Number(e.target.value) })} aria-label={`Номер листа рядка ${item.position}`} /> : item.sheetNumber}
       </td>
-      <td className={`sticky-col col-title ${changedFields.has("title") ? "changed-cell" : ""}`} title={changedFields.has("title") ? `Було: ${previousItem?.title ?? "—"}` : undefined}>
+      <td className={`sticky-col col-title ${changedFields.has("title") || changedFields.has("inputData") || changedFields.has("inputDataStatus") ? "changed-cell" : ""}`} title={changedFields.has("title") || changedFields.has("inputData") || changedFields.has("inputDataStatus") ? `Було: ${previousItem?.title ?? "—"}${previousItem?.inputData ? `\nВихідні дані (${INPUT_DATA_STATUS_LABELS[previousItem.inputDataStatus ?? "awaiting"]}): ${previousItem.inputData}` : ""}` : undefined}>
         <div className="title-cell">
-          {editing ? <textarea className="cell-input title-input" value={item.title} onChange={(e) => onUpdate(item.id, { title: e.target.value })} aria-label={`Назва креслення рядка ${item.position}`} /> : <span>{item.title}</span>}
+          <div className="title-stack">
+            {editing ? (
+              <>
+                <textarea className="cell-input title-input" value={item.title} onChange={(e) => onUpdate(item.id, { title: e.target.value })} aria-label={`Назва креслення рядка ${item.position}`} />
+                <div className={`input-data-edit ${item.inputData ? (item.inputDataStatus ?? "awaiting") : ""}`}>
+                  <textarea className="cell-input input-data-input" value={item.inputData ?? ""} placeholder="Вихідні дані для початку робіт" maxLength={1000} onChange={(e) => onUpdate(item.id, { inputData: e.target.value || null, inputDataStatus: e.target.value ? (item.inputDataStatus ?? "awaiting") : null })} aria-label={`Вихідні дані рядка ${item.position}`} />
+                  {item.inputData ? (
+                    <select className="cell-input input-data-status-select" value={item.inputDataStatus ?? "awaiting"} onChange={(e) => onUpdate(item.id, { inputDataStatus: e.target.value as InputDataStatus })} aria-label={`Стан вихідних даних рядка ${item.position}`}>
+                      {(Object.entries(INPUT_DATA_STATUS_LABELS) as [InputDataStatus, string][]).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  ) : null}
+                </div>
+              </>
+            ) : (
+              <>
+                <span className="title-text">{item.title}</span>
+                {item.inputData ? (
+                  <p className={`input-data-note ${item.inputDataStatus ?? "awaiting"}`} data-testid={`input-data-${item.id}`} title={`Вихідні дані (${INPUT_DATA_STATUS_LABELS[item.inputDataStatus ?? "awaiting"]}): ${item.inputData}`}>
+                    <span className="input-data-status">{INPUT_DATA_STATUS_LABELS[item.inputDataStatus ?? "awaiting"]}</span>
+                    <strong>Вихідні дані:</strong> {item.inputData}
+                  </p>
+                ) : null}
+              </>
+            )}
+          </div>
           <button type="button" className="analysis-button" onClick={() => onToggleAnalysis?.(item.id)} aria-label={`Показати залежності для роботи №${item.position}`}>↔</button>
           {editing ? <button type="button" className="delete-row" onClick={() => onDelete(item.id)} aria-label={`Видалити рядок ${item.position}`}><TrashIcon /></button> : null}
         </div>
@@ -437,7 +462,10 @@ export function ScheduleGrid(props: ScheduleGridProps) {
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <div ref={scrollerRef} className={`schedule-scroller ${props.editing ? "is-editing" : ""}`}>
         <div ref={canvasRef} className="schedule-canvas">
-          <table className="schedule-table">
+          {/* Edit mode widens some columns (see .is-editing in styles.css). Chrome
+              does not re-run a fixed table layout when those widths change, so
+              the table is rebuilt when the mode changes. */}
+          <table className="schedule-table" key={props.editing ? "editing" : "viewing"}>
           {props.timelineDays.length > 0 ? (
             <colgroup>
               {Array.from({ length: 11 }, (_, index) => <col key={`schedule-column-${index}`} />)}

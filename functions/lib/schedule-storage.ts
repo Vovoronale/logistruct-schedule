@@ -22,6 +22,8 @@ interface ScheduleRow {
   duration_days: number | null;
   assignee: string | null;
   status: ScheduleItem["status"];
+  input_data: string | null;
+  input_data_status: ScheduleItem["inputDataStatus"];
   created_at: string;
   updated_at: string;
 }
@@ -59,7 +61,7 @@ export async function readSchedule(db: D1Database): Promise<SchedulePayload> {
     db
       .prepare(
         `SELECT id, position, section, sheet_number, title, start_mode,
-                start_date, duration_days, assignee, status, created_at, updated_at
+                start_date, duration_days, assignee, status, input_data, input_data_status, created_at, updated_at
          FROM schedule_items ORDER BY position ASC`,
       )
       .all<ScheduleRow>(),
@@ -101,6 +103,8 @@ export async function readSchedule(db: D1Database): Promise<SchedulePayload> {
       predecessorIds: predecessorsByItem.get(row.id) ?? [],
       assignee: row.assignee,
       status: row.status,
+      inputData: row.input_data,
+      inputDataStatus: row.input_data_status ?? null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
     })),

@@ -38,6 +38,47 @@ describe("validateScheduleDraft", () => {
     });
   });
 
+  it("keeps trimmed input data and clears blank input data", () => {
+    const draft = validateScheduleDraft({
+      revision: 2,
+      items: [
+        { ...validItem, inputData: "  Геологія, завдання АР  " },
+        { ...validItem, id: "drawing-002", inputData: "   " },
+      ],
+      assignees: [],
+    });
+    expect(draft.items[0].inputData).toBe("Геологія, завдання АР");
+    expect(draft.items[0].inputDataStatus).toBe("awaiting");
+    expect(draft.items[1].inputData).toBeNull();
+    expect(draft.items[1].inputDataStatus).toBeNull();
+  });
+
+  it("keeps a valid input data status and rejects an unknown one", () => {
+    const received = validateScheduleDraft({
+      revision: 2,
+      items: [{ ...validItem, inputData: "АР", inputDataStatus: "received" }],
+      assignees: [],
+    });
+    expect(received.items[0].inputDataStatus).toBe("received");
+    expect(() =>
+      validateScheduleDraft({
+        revision: 2,
+        items: [{ ...validItem, inputData: "АР", inputDataStatus: "lost" }],
+        assignees: [],
+      }),
+    ).toThrow(ValidationError);
+  });
+
+  it("rejects input data longer than 1000 characters", () => {
+    expect(() =>
+      validateScheduleDraft({
+        revision: 2,
+        items: [{ ...validItem, inputData: "а".repeat(1001) }],
+        assignees: [],
+      }),
+    ).toThrow(ValidationError);
+  });
+
   it("rejects duplicate ids", () => {
     expect(() =>
       validateScheduleDraft({ revision: 2, items: [validItem, validItem], assignees: [] }),

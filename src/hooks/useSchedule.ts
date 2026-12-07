@@ -156,8 +156,8 @@ export function useSchedule(
   }, [authenticated, clearUndo, replaceDraftAssignees, replaceDraftItems, saved, setDirty]);
 
   const login = useCallback(
-    async (password: string) => {
-      await client.login(password);
+    async (password: string, loginName?: string) => {
+      await client.login(password, loginName);
       setAuthenticated(true);
       if (saved) {
         replaceDraftItems(cloneItems(saved.items));
@@ -230,6 +230,8 @@ export function useSchedule(
         predecessorIds: [],
         assignee: null,
         status: "planned",
+        inputData: null,
+        inputDataStatus: null,
         createdAt: now,
         updatedAt: now,
       },

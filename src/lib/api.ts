@@ -40,7 +40,7 @@ async function requestJson<T>(input: RequestInfo | URL, init?: RequestInit): Pro
 export interface ScheduleClient {
   getSchedule(): Promise<SchedulePayload>;
   getSession(): Promise<boolean>;
-  login(password: string): Promise<void>;
+  login(password: string, login?: string): Promise<void>;
   logout(): Promise<void>;
   save(draft: ScheduleDraft): Promise<SchedulePayload>;
   getHistory(): Promise<ScheduleHistoryEntry[]>;
@@ -55,10 +55,10 @@ export const scheduleClient: ScheduleClient = {
     );
     return result.authenticated;
   },
-  async login(password) {
+  async login(password, login = "") {
     await requestJson("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ login, password }),
     });
   },
   async logout() {
