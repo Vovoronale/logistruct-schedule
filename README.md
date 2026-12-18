@@ -137,6 +137,7 @@ node scripts/site.mjs local polyana    # локальна копія на http:/
 node scripts/site.mjs create polyana   # створити Pages-проєкт і базу; databaseId вписати в site.json
 node scripts/site.mjs seed polyana     # міграції та початкові роботи (лише для нової бази)
 node scripts/site.mjs deploy polyana   # зібрати й опублікувати
+node scripts/site.mjs patch polyana sites/polyana/patches/<файл>.sql  # разова зміна робочої бази
 ```
 
 Паролі нової копії задаються окремо:

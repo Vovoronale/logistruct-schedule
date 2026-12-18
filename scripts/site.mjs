@@ -8,6 +8,9 @@
 //   node scripts/site.mjs create <name>   create the Pages project and D1 database
 //   node scripts/site.mjs seed <name>     migrations + sites/<name>/seed.sql (remote)
 //   node scripts/site.mjs deploy <name>   build and publish
+//   node scripts/site.mjs patch <name> <file.sql> [--local]
+//                                         run a one-off SQL change from
+//                                         sites/<name>/patches on the live database
 //   node scripts/site.mjs set-password <name> <login> [--local]
 //                                         create an editor login or change its
 //                                         password (asked in the terminal)
@@ -26,7 +29,7 @@ const WRANGLER = resolve(ROOT, "node_modules", "wrangler", "bin", "wrangler.js")
 
 const [command, name, ...rest] = process.argv.slice(2);
 if (!command || !name || !/^[a-z0-9-]+$/.test(name)) {
-  console.error("Usage: node scripts/site.mjs <local|create|seed|deploy> <site-name>");
+  console.error("Usage: node scripts/site.mjs <local|create|seed|deploy|patch|set-password> <site-name>");
   process.exit(1);
 }
 
@@ -219,6 +222,18 @@ if (command === "local") {
   requireDatabaseId();
   stageSite();
   wrangler(["pages", "deploy", "dist", "--project-name", site.pagesProject, "--branch", "main"]);
+} else if (command === "patch") {
+  const file = rest.find((arg) => !arg.startsWith("--"));
+  const patchPath = file ? resolve(ROOT, file) : "";
+  if (!patchPath.startsWith(join(siteDir, "patches") + "/") || !existsSync(patchPath)) {
+    throw new Error(`Give a file from ${join(siteDir, "patches")}`);
+  }
+  const local = rest.includes("--local");
+  if (!local) requireDatabaseId();
+  writeStageConfig();
+  const target = local ? ["--local", "--persist-to", localState] : ["--remote"];
+  wrangler(["d1", "migrations", "apply", site.database, ...target]);
+  wrangler(["d1", "execute", site.database, ...target, "--file", patchPath]);
 } else if (command === "set-password") {
   await setPassword(rest[0], rest.includes("--local"));
 } else {

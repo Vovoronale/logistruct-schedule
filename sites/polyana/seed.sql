@@ -28,4 +28,14 @@ INSERT INTO schedule_items (id, position, section, sheet_number, title, start_da
 INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-018', 18, 'КЗ', 18, 'Басейн 5', '2027-02-17', 5, 'Іван', 'planned', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z', 'manual');
 INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-019', 19, 'КЗ', 19, 'Сходові марші', '2027-02-24', 5, 'Іван', 'planned', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z', 'manual');
 INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-020', 20, 'КЗ', 20, 'Тераси на відм +4.550, +5.900', '2027-02-24', 5, 'Іван', 'planned', '2026-12-07T00:00:00Z', '2026-12-07T00:00:00Z', 'manual');
+-- Пандуси П-1 і П-2 (docs/polyana/drawing-list.md): після плити підлоги на відм. -4.200, один за одним.
+INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-021', 21, 'КЗ', 21, 'Пандус П-1. Підпірні стіни', '2026-12-23', 5, 'Іван', 'planned', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z', 'dependencies');
+INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-022', 22, 'КЗ', 22, 'Пандус П-1. Плита пандуса', '2026-12-30', 4, 'Іван', 'planned', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z', 'dependencies');
+INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-023', 23, 'КЗ', 23, 'Пандус П-2. Підпірні стіни', '2027-01-05', 5, 'Іван', 'planned', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z', 'dependencies');
+INSERT INTO schedule_items (id, position, section, sheet_number, title, start_date, duration_days, assignee, status, created_at, updated_at, start_mode) VALUES ('polyana-024', 24, 'КЗ', 24, 'Пандус П-2. Плита пандуса', '2027-01-12', 4, 'Іван', 'planned', '2026-12-18T00:00:00Z', '2026-12-18T00:00:00Z', 'dependencies');
+INSERT INTO item_dependencies (item_id, predecessor_id) VALUES ('polyana-021', 'polyana-001');
+INSERT INTO item_dependencies (item_id, predecessor_id) VALUES ('polyana-021', 'polyana-003');
+INSERT INTO item_dependencies (item_id, predecessor_id) VALUES ('polyana-022', 'polyana-021');
+INSERT INTO item_dependencies (item_id, predecessor_id) VALUES ('polyana-023', 'polyana-022');
+INSERT INTO item_dependencies (item_id, predecessor_id) VALUES ('polyana-024', 'polyana-023');
 UPDATE schedule_meta SET revision = 1, updated_at = '2026-12-07T00:00:00Z' WHERE id = 1;
